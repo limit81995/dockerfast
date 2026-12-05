@@ -1,0 +1,49 @@
+services:
+  runner:
+    image: ${RUNNER_IMAGE:-myoung34/github-runner:latest}
+    restart: always
+    stop_grace_period: 30s
+    runtime: ${RUNNER_RUNTIME:-runc}
+    tmpfs:
+      - /run:mode=755
+    entrypoint:
+      - /usr/local/bin/dind-entrypoint.sh
+    command:
+      - ./bin/Runner.Listener
+      - run
+      - --startuptype
+      - service
+    environment:
+      START_DOCKER_SERVICE: ${START_DOCKER_SERVICE:-false}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+      ACCESS_TOKEN: ${ACCESS_TOKEN:-}
+      RUNNER_NAME_PREFIX: ${RUNNER_NAME_PREFIX:-docker-runner}
+      RANDOM_RUNNER_SUFFIX: "false"
+      RUNNER_GROUP: ${RUNNER_GROUP:-}
+      RUNNER_SCOPE: ${RUNNER_SCOPE:-org}
+      ORG_NAME: ${ORG_NAME:-}
+      REPO_URL: ${REPO_URL:-}
+      LABELS: ${LABELS:-}
+      EPHEMERAL: ${EPHEMERAL:-}
+      DISABLE_AUTO_UPDATE: "true"
+    volumes:
+      - ${CONTAINERS_APP_DIR}/conf/dind-entrypoint.sh:/usr/local/bin/dind-entrypoint.sh:ro
+      - ${CONTAINERS_APP_DIR}/conf/daemon.json:/etc/docker/daemon.json:ro
+    deploy:
+      replicas: ${RUNNER_COUNT:-1}
+    labels:
+      com.dockerfast.app: gh-runner
+      com.dockerfast.runner-prefix: ${RUNNER_NAME_PREFIX:-docker-runner}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          if [ "$${START_DOCKER_SERVICE}" = "true" ]; then
+            timeout 5 cat /proc/sys/net/ipv4/ip_forward >/dev/null 2>&1 && timeout 5 docker info >/dev/null 2>&1
+          else
+            pgrep -x Runner.Listener >/dev/null 2>&1
+          fi
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
