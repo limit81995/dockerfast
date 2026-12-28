@@ -17,6 +17,6 @@ echo "UPDATE mysql.user AS u  LEFT JOIN mysql.user AS r  ON r.user = 'root' AND 
 
 # 创建共用网络
 docker network create --driver bridge local_network || true
-docker-compose up -d
+docker compose up -d
 
 # 容器地址：   数据库配置地址 /etc/mysql/conf.d/mysql.cnf 数据库地址：/var/lib/mysql

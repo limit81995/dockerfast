@@ -20,4 +20,4 @@ export CONTAINERS_APP_DIR=${CONTAINERS_APP_DIR}
 
 # 创建共用网络
 docker network create --driver bridge local_network || true
-docker-compose up -d
+docker compose up -d
