@@ -6,11 +6,9 @@ server {
 
     server_name ${SITE_DOMAIN};
 
-    # 证书与 DH 参数由 jonasal/nginx-certbot 自动申请、生成并定时续签
-    ssl_certificate         /etc/letsencrypt/live/${SITE_DOMAIN}/fullchain.pem;
-    ssl_certificate_key     /etc/letsencrypt/live/${SITE_DOMAIN}/privkey.pem;
-    ssl_trusted_certificate /etc/letsencrypt/live/${SITE_DOMAIN}/chain.pem;
-    ssl_dhparam             /etc/letsencrypt/dhparams/dhparam.pem;
+    # 证书由官方 certbot/certbot 容器自动申请并定时续签
+    ssl_certificate     /etc/letsencrypt/live/${SITE_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SITE_DOMAIN}/privkey.pem;
 
     client_max_body_size 100m;
 
