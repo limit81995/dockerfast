@@ -12,6 +12,6 @@ if [[ ! -f "${CONTAINERS_APP_DIR}/postgresql.conf" ]]; then
   cp "${SETUP_CURRENT_DIR}/postgresql.conf" "${CONTAINERS_APP_DIR}/postgresql.conf"
 fi
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d
 
 # 容器地址：数据库配置地址 /etc/postgresql/postgresql.conf 数据库地址：/var/lib/postgresql/data

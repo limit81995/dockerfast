@@ -20,6 +20,6 @@ if [[ ! -f "${CONTAINERS_APP_DIR}/init.sql" ]]; then
   echo "UPDATE mysql.user AS u  LEFT JOIN mysql.user AS r  ON r.user = 'root' AND r.host = '%' SET u.host = '%' WHERE u.user = 'root' AND u.host = 'localhost' AND r.user IS NULL; FLUSH PRIVILEGES;" > "${CONTAINERS_APP_DIR}/init.sql"
 fi
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d
 
 # 容器地址：数据库配置地址 /etc/mysql/conf.d/my.cnf 数据库地址：/var/lib/mysql

@@ -19,4 +19,4 @@ export IMMICH_MACHINE_LEARNING_URL="${IMMICH_MACHINE_LEARNING_URL:-http://${APP_
 
 mkdir -p "${CONTAINERS_APP_DIR}/data" "${CONTAINERS_APP_DIR}/model-cache"
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

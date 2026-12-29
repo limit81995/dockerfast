@@ -11,4 +11,4 @@ app_init "${BASH_SOURCE[0]}" "${1:-}"
 # 根据模板生成配置文件
 envsubst < "${SETUP_CURRENT_DIR}/application_temp.yaml" > "${CONTAINERS_APP_DIR}/application.yaml"
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

@@ -17,9 +17,9 @@ export REDIS_HOST="${REDIS_HOST:-${REDIS_CONTAINER_NAME}}"
 envsubst < "${SETUP_CURRENT_DIR}/.env.chatwoot" > "${CONTAINERS_APP_DIR}/.env"
 
 # 启动容器
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d
 
 read -r -p "是否初始化/更新 Chatwoot 数据库？[y/N]: " confirm_db
 if [[ "${confirm_db}" =~ ^[Yy]$ ]]; then
-  app_compose run --rm _svc_rails bundle exec rails db:chatwoot_prepare
+  docker compose --env-file "${APP_ENV_FILE}" run --rm _svc_rails bundle exec rails db:chatwoot_prepare
 fi

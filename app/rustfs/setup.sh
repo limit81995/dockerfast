@@ -11,4 +11,4 @@ app_init "${BASH_SOURCE[0]}" "${1:-}"
 mkdir -p "${CONTAINERS_APP_DIR}/data" "${CONTAINERS_APP_DIR}/logs"
 docker run --rm -v "${CONTAINERS_APP_DIR}:/target" alpine chown -R 10001:10001 /target
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

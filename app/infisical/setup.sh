@@ -31,4 +31,4 @@ if [[ "${FIPS_ENABLED:-false}" != "true" ]] && [[ ! "${ENCRYPTION_KEY}" =~ ^[0-9
   exit 1
 fi
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

@@ -19,4 +19,4 @@ fi
 mkdir -p "${CONTAINERS_APP_DIR}/conf"
 envsubst < "${SETUP_CURRENT_DIR}/redis.conf" > "${CONTAINERS_APP_DIR}/conf/redis.conf"
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

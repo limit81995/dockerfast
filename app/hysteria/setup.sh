@@ -21,4 +21,4 @@ envsubst < "${SETUP_CURRENT_DIR}/config_temp.yaml" > "${CONTAINERS_APP_DIR}/conf
 cat "${SETUP_CURRENT_DIR}/server.crt" > "${CONTAINERS_APP_DIR}/server.crt"
 cat "${SETUP_CURRENT_DIR}/server.key" > "${CONTAINERS_APP_DIR}/server.key"
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

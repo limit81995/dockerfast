@@ -58,8 +58,14 @@ app_init() {
     exit 1
   fi
 
-  local containers_root
+  local containers_root compose_file=""
   containers_root=$(cd "${app_dir}/../.." && pwd)/containers
+  unset COMPOSE_FILE
+  if [[ -f "${app_dir}/docker-compose.yml" ]]; then
+    compose_file="${app_dir}/docker-compose.yml"
+  elif [[ -f "${app_dir}/docker-compose.yaml" ]]; then
+    compose_file="${app_dir}/docker-compose.yaml"
+  fi
 
   export SETUP_CURRENT_DIR="${app_dir}"
   export APP_TEMPLATE="${template_name}"
@@ -68,23 +74,12 @@ app_init() {
   export APP_NAME="${resolved_app_name}"
   export CONTAINERS_APP_DIR="${containers_root}/${resolved_app_name}"
   export COMPOSE_PROJECT_NAME="${resolved_app_name}"
+  if [[ -n "${compose_file}" ]]; then
+    export COMPOSE_FILE="${compose_file}"
+  fi
 
   mkdir -p "${CONTAINERS_APP_DIR}"
   echo "[dockerfast] template=${APP_TEMPLATE} env=${APP_ENV_NAME} app=${APP_NAME} dir=${CONTAINERS_APP_DIR}"
-}
-
-# 使用当前实例的 Compose 项目名和选定配置文件执行 docker compose。
-app_compose() {
-  local compose_file=""
-  if [[ -f "${SETUP_CURRENT_DIR}/docker-compose.yml" ]]; then
-    compose_file="${SETUP_CURRENT_DIR}/docker-compose.yml"
-  elif [[ -f "${SETUP_CURRENT_DIR}/docker-compose.yaml" ]]; then
-    compose_file="${SETUP_CURRENT_DIR}/docker-compose.yaml"
-  else
-    echo "缺少 ${SETUP_CURRENT_DIR}/docker-compose.yml 或 docker-compose.yaml" >&2
-    exit 1
-  fi
-  docker compose -p "${COMPOSE_PROJECT_NAME}" --env-file "${APP_ENV_FILE}" -f "${compose_file}" "$@"
 }
 
 # 创建本地共用网络

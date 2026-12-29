@@ -14,4 +14,4 @@ if [[ ! -f "${CONTAINERS_APP_DIR}/conf/init.d/custom.properties" ]]; then
   cp "${SETUP_CURRENT_DIR}/custom.properties" "${CONTAINERS_APP_DIR}/conf/init.d/"
 fi
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d

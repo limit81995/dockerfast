@@ -11,4 +11,4 @@ app_init "${BASH_SOURCE[0]}" "${1:-}"
 sudo chown -R 1000:1000 "${CONTAINERS_APP_DIR}"
 sudo chmod -R 777 "${CONTAINERS_APP_DIR}"
 
-app_compose down --remove-orphans && app_compose up -d
+docker compose --env-file "${APP_ENV_FILE}" down --remove-orphans && docker compose --env-file "${APP_ENV_FILE}" up -d
