@@ -6,25 +6,27 @@ networks:
     external: true
 
 services:
-  infisical:
+  _svc:
     image: infisical/infisical:${INFISICAL_VERSION:-v0.167.22}
     container_name: ${APP_NAME}
     env_file:
-      - .env
+      - ${APP_ENV_FILE:-.env}
     environment:
-      # 容器内固定监听 8080，宿主机映射端口由 .env 中的 APP_PORT 控制。
+      # 容器内固定监听 8080，宿主机映射端口由配置中的 APP_PORT 控制。
       PORT: "8080"
       TZ: ${TZ:-Asia/Shanghai}
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?请先在 .env 中配置 ENCRYPTION_KEY}
-      AUTH_SECRET: ${AUTH_SECRET:?请先在 .env 中配置 AUTH_SECRET}
-      SITE_URL: ${SITE_URL:?请先在 .env 中配置 SITE_URL}
-      DB_CONNECTION_URI: ${DB_CONNECTION_URI:?请先在 .env 中配置 DB_CONNECTION_URI}
-      REDIS_URL: ${REDIS_URL:?请先在 .env 中配置 REDIS_URL}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?请先在配置文件中配置 ENCRYPTION_KEY}
+      AUTH_SECRET: ${AUTH_SECRET:?请先在配置文件中配置 AUTH_SECRET}
+      SITE_URL: ${SITE_URL:?请先在配置文件中配置 SITE_URL}
+      DB_CONNECTION_URI: ${DB_CONNECTION_URI:?请先在配置文件中配置 DB_CONNECTION_URI}
+      REDIS_URL: ${REDIS_URL:?请先在配置文件中配置 REDIS_URL}
       TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-false}
     ports:
       - "${APP_PORT:-8080}:8080"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     volumes:
       - /etc/localtime:/etc/localtime:ro
     restart: unless-stopped

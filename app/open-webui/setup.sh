@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+set -e
 
-# 引用公共初始化函数，并将当前 setup.sh 的位置传给它。
+if [ -z "${BASH_VERSION:-}" ]; then
+  exec bash "$0" "$@"
+fi
+
+# 引用公共初始化函数，并将当前 setup.sh 的位置与可选配置文件名传给它。
 source "$(dirname "${BASH_SOURCE[0]}")/../common/init.sh"
-app_init "${BASH_SOURCE[0]}"
+app_init "${BASH_SOURCE[0]}" "${1:-}"
 #-------------------------------------------
 
-DOCKER_COMPOSE_FILE=${SETUP_CURRENT_DIR}/docker-compose.yml
-docker compose -f ${DOCKER_COMPOSE_FILE} down && docker compose -f ${DOCKER_COMPOSE_FILE} up -d
+app_compose down --remove-orphans && app_compose up -d

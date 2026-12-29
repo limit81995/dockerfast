@@ -3,20 +3,25 @@ networks:
     driver: bridge
     external: true
 
-services:
-  base: &base
-    image: chatwoot/chatwoot:latest
-    env_file: ${CONTAINERS_APP_DIR}/.env ## Change this file for customized env variables
-    volumes:
-      - ${CONTAINERS_APP_DIR}/storage_data:/app/storage
-    depends_on:
-      - postgres
-      - redis
+x-base: &base
+  image: chatwoot/chatwoot:latest
+  env_file: ${CONTAINERS_APP_DIR}/.env
+  volumes:
+    - ${CONTAINERS_APP_DIR}/storage_data:/app/storage
+  depends_on:
+    - _svc_postgres
+    - _svc_redis
 
-  rails:
+services:
+  _svc_rails:
     <<: *base
+    container_name: ${APP_NAME}
     ports:
       - '${APP_PORT}:3000'
+    networks:
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       - NODE_ENV=production
       - RAILS_ENV=production
@@ -25,30 +30,45 @@ services:
     command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
     restart: always
 
-  sidekiq:
+  _svc_sidekiq:
     <<: *base
+    container_name: ${APP_NAME}_sidekiq
+    networks:
+      local_network:
+        aliases:
+          - ${APP_NAME}_sidekiq
     environment:
       - NODE_ENV=production
       - RAILS_ENV=production
       - INSTALLATION_ENV=docker
     command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
     restart: always
-  
-  postgres:
+
+  _svc_postgres:
     image: pgvector/pgvector:pg16
+    container_name: ${POSTGRES_CONTAINER_NAME}
     restart: always
+    networks:
+      local_network:
+        aliases:
+          - ${POSTGRES_CONTAINER_NAME}
     volumes:
       - ${CONTAINERS_APP_DIR}/postgres_data:/var/lib/postgresql/data
     environment:
       - POSTGRES_DB=${POSTGRES_DATABASE}
       - POSTGRES_USER=${POSTGRES_USERNAME}
-      # Please provide your own password.
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 
-  redis:
+  _svc_redis:
     image: redis:alpine
+    container_name: ${REDIS_CONTAINER_NAME}
     restart: always
+    networks:
+      local_network:
+        aliases:
+          - ${REDIS_CONTAINER_NAME}
     command: ["sh", "-c", "redis-server --requirepass \"${REDIS_PASSWORD}\""]
-    env_file: .env
+    env_file:
+      - ${APP_ENV_FILE:-.env}
     volumes:
       - ${CONTAINERS_APP_DIR}/redis_data:/data

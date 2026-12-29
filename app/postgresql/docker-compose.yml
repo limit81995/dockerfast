@@ -4,13 +4,15 @@ networks:
     external: true
 
 services:
-  pgsql:
+  _svc:
     image: pgvector/pgvector:pg16
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:5432"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}

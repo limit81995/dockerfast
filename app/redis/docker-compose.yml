@@ -4,13 +4,15 @@ networks:
     external: true
 
 services:
-  redis:
+  _svc:
     image: redis:latest
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:6379"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     volumes:
       - ${CONTAINERS_APP_DIR}/data:/data
       - ${CONTAINERS_APP_DIR}/conf:/usr/local/etc

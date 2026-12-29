@@ -4,13 +4,15 @@ networks:
     external: true
 
 services:
-  open-webui:
+  _svc:
     image: ghcr.io/open-webui/open-webui:main
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:8080"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
       WEBUI_NAME: ${WEBUI_NAME}

@@ -4,14 +4,16 @@ networks:
     external: true
 
 services:
-  jenkins:
+  _svc:
     image: jenkins/jenkins:lts-jdk17
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:8080"
       - "50000:50000"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     volumes:
       - /home/${USER}/.ssh:/var/jenkins_home/.ssh:ro
       - ${CONTAINERS_APP_DIR}/data:/var/jenkins_home

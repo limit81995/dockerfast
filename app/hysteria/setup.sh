@@ -1,32 +1,24 @@
-if [ -f ./.env ]; then
-  set -a
-  . ./.env
-  set +a
-fi
-# 当前脚本路径
-SETUP_CURRENT_DIR=$(cd $(dirname $0);pwd)
-#APP 名称
-APP_NAME=${SETUP_CURRENT_DIR##*/};
-# APP通用安装目录地址
-CONTAINERS_APP_DIR=${SETUP_CURRENT_DIR}/../../containers/${APP_NAME}
+#!/usr/bin/env bash
+set -e
 
-mkdir -p ${CONTAINERS_APP_DIR}
+if [ -z "${BASH_VERSION:-}" ]; then
+  exec bash "$0" "$@"
+fi
+
+source "$(dirname "${BASH_SOURCE[0]}")/../common/init.sh"
+app_init "${BASH_SOURCE[0]}" "${1:-}"
 
 NODE_IP=$(curl -4s https://api.ipify.org)
 if [ -z "${NODE_IP}" ]; then
-    echo "Error: NODE_IP is empty." >&2
-    exit 1
+  echo "Error: NODE_IP is empty." >&2
+  exit 1
 fi
-
-#暴露的环境变量
-export APP_NAME=${APP_NAME}
-export CONTAINERS_APP_DIR=${CONTAINERS_APP_DIR}
-export NODE_IP=${NODE_IP}
+export NODE_IP
 
 # 根据模板生成配置文件
-envsubst < config_temp.yaml > ${CONTAINERS_APP_DIR}/config.yaml
+envsubst < "${SETUP_CURRENT_DIR}/config_temp.yaml" > "${CONTAINERS_APP_DIR}/config.yaml"
 
-cat ./server.crt > ${CONTAINERS_APP_DIR}/server.crt
-cat ./server.key > ${CONTAINERS_APP_DIR}/server.key
+cat "${SETUP_CURRENT_DIR}/server.crt" > "${CONTAINERS_APP_DIR}/server.crt"
+cat "${SETUP_CURRENT_DIR}/server.key" > "${CONTAINERS_APP_DIR}/server.key"
 
-docker compose down && docker compose up -d
+app_compose down --remove-orphans && app_compose up -d

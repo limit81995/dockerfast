@@ -4,13 +4,15 @@ networks:
     external: true
 
 services:
-  akhq:
+  _svc:
     image: ghcr.io/tchiotludo/akhq:latest
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:8080"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       MICRONAUT_CONFIG_FILES: /app/config/application.yaml
     volumes:

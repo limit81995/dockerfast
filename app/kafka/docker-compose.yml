@@ -4,14 +4,16 @@ networks:
     external: true
 
 services:
-  kafka:
+  _svc:
     image: apache/kafka:latest  # 建议指定具体版本，apache/kafka:latest 目前也是可用的
     container_name: ${APP_NAME}
     ports:
       - "${KAFKA_DOCKER_HOST_PORT}:${KAFKA_DOCKER_HOST_PORT}"
       - "${KAFKA_EXTERNAL_HOST_PORT}:${KAFKA_EXTERNAL_HOST_PORT}"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       # --- 1. 节点角色 (KRaft) ---
       - KAFKA_NODE_ID=1

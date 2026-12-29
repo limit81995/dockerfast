@@ -4,13 +4,15 @@ networks:
     external: true
 
 services:
-  kafka-ui:
+  _svc:
     image: ghcr.io/kafbat/kafka-ui
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:8080"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       - KAFKA_CLUSTERS_0_NAME=${KAFKA_CLUSTERS_0_NAME}
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=${KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS}

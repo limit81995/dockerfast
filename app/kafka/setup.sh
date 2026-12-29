@@ -1,18 +1,14 @@
-# 当前脚本路径
-SETUP_CURRENT_DIR=$(cd $(dirname $0);pwd)
-#APP 名称
-APP_NAME=${SETUP_CURRENT_DIR##*/};
-# APP通用安装目录地址
-CONTAINERS_APP_DIR=${SETUP_CURRENT_DIR}/../../containers/${APP_NAME}
+#!/usr/bin/env bash
+set -e
 
-mkdir -p ${CONTAINERS_APP_DIR}
+if [ -z "${BASH_VERSION:-}" ]; then
+  exec bash "$0" "$@"
+fi
 
-#暴露的环境变量
-export APP_NAME=${APP_NAME}
-export CONTAINERS_APP_DIR=${CONTAINERS_APP_DIR}
+source "$(dirname "${BASH_SOURCE[0]}")/../common/init.sh"
+app_init "${BASH_SOURCE[0]}" "${1:-}"
 
-sudo chown -R 1000:1000 ${CONTAINERS_APP_DIR}
-sudo chmod -R 777 ${CONTAINERS_APP_DIR}
-# 创建共用网络
-docker network create --driver bridge local_network || true
-docker compose up -d
+sudo chown -R 1000:1000 "${CONTAINERS_APP_DIR}"
+sudo chmod -R 777 "${CONTAINERS_APP_DIR}"
+
+app_compose down --remove-orphans && app_compose up -d

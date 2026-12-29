@@ -1,5 +1,5 @@
 services:
-  hysteria:
+  _svc:
     image: tobyxdd/hysteria:latest
     restart: always
     container_name: ${APP_NAME}

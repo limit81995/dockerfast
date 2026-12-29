@@ -6,31 +6,37 @@ networks:
     external: true
 
 services:
-  immich-server:
+  _svc_server:
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v3.2.2}
     container_name: ${APP_NAME}
     env_file:
-      - .env
+      - ${APP_ENV_FILE:-.env}
+    environment:
+      IMMICH_MACHINE_LEARNING_URL: ${IMMICH_MACHINE_LEARNING_URL}
     ports:
       - "${APP_PORT:-2283}:2283"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     volumes:
       - ${CONTAINERS_APP_DIR}/data:/data
       - /etc/localtime:/etc/localtime:ro
     depends_on:
-      - immich-machine-learning
+      - _svc_ml
     restart: unless-stopped
     healthcheck:
       disable: false
 
-  immich-machine-learning:
+  _svc_ml:
     image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3.2.2}
     container_name: ${APP_NAME}-machine-learning
     env_file:
-      - .env
+      - ${APP_ENV_FILE:-.env}
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}-machine-learning
     volumes:
       - ${CONTAINERS_APP_DIR}/model-cache:/cache
     restart: unless-stopped

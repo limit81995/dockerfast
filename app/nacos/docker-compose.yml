@@ -4,14 +4,16 @@ networks:
     external: true
 
 services:
-  nacos:
+  _svc:
     image: nacos/nacos-server:${IMAGE_VERSION}
     container_name: ${APP_NAME}
     ports:
       - "${APP_PORT}:8848"
       - "${APP_CONSOLE_PORT}:8080"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     volumes:
 #      - ${CONTAINERS_APP_DIR}/data:/home/nacos/data
       - ${CONTAINERS_APP_DIR}/conf/init.d:/home/nacos/init.d

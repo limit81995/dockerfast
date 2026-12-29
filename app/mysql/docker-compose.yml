@@ -4,13 +4,16 @@ networks:
     external: true
 
 services:
-  mysql:
+  _svc:
     image: mysql:8.0.30
     container_name: ${APP_NAME}
+    restart: unless-stopped
     ports:
       - "${APP_PORT}:3306"
     networks:
-      - local_network
+      local_network:
+        aliases:
+          - ${APP_NAME}
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
     volumes:

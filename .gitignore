@@ -7,3 +7,8 @@
 .vscode
 containers/*
 app/*/.env
+app/*/.env.*
+app/*/.env_*
+app/*/env_*
+!app/*/.env.example
+!app/*/.env.chatwoot

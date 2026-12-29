@@ -11,7 +11,7 @@ command -v docker >/dev/null || { echo "缺少 docker，请先安装并配置 Do
 docker compose version >/dev/null 2>&1 || { echo "缺少 Docker Compose V2（docker compose），请先安装 docker-compose-plugin。" >&2; exit 1; }
 
 source "$(dirname "${BASH_SOURCE[0]}")/../common/init.sh"
-app_init "${BASH_SOURCE[0]}"
+app_init "${BASH_SOURCE[0]}" "${1:-}"
 # 规整为真实绝对路径（消除 app/gh-runner/../../），避免删除 app/gh-runner 后宿主机挂载路径失效。
 CONTAINERS_APP_DIR=$(cd "${CONTAINERS_APP_DIR}" && pwd)
 export CONTAINERS_APP_DIR
@@ -21,7 +21,7 @@ export CONTAINERS_APP_DIR
 prompt_config() {
   local name=$1 label=$2 rule=${3:-optional} secret=${4:-false}
   local default_value='' value hint
-  if [[ -f "${SETUP_CURRENT_DIR}/.env" ]]; then
+  if [[ -f "${APP_ENV_FILE}" ]]; then
     default_value=${!name}
   fi
 
